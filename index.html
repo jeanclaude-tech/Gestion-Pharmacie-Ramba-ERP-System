@@ -1,0 +1,4237 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#075e54">
+
+<title>Gestion Pharmacie Ramba</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --primary:#075e54;
+  --secondary:#0d9488;
+  --bg:#f1f5f9;
+  --white:#ffffff;
+  --text:#172b3a;
+  --muted:#64748b;
+  --danger:#dc2626;
+  --border:#e2e8f0;
+  --shadow:0 4px 18px rgba(0,0,0,.06);
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+button,input,select {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.hidden {
+  display:none!important;
+}
+
+/* LOGIN */
+
+#loginScreen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(145deg,#064e46,#0d9488);
+}
+
+.login-card {
+  width:100%;
+  max-width:410px;
+  background:white;
+  padding:30px 24px;
+  border-radius:20px;
+  box-shadow:0 15px 45px #0003;
+}
+
+.logo {
+  width:65px;
+  height:65px;
+  background:#e0f2f1;
+  color:var(--primary);
+  border-radius:18px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:30px;
+  margin:0 auto 15px;
+}
+
+.login-title {
+  text-align:center;
+  font-size:22px;
+  font-weight:800;
+  color:var(--primary);
+}
+
+.login-subtitle {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin:8px 0 25px;
+}
+
+.field {
+  margin-bottom:16px;
+}
+
+.field label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+
+.field input,
+.field select {
+  width:100%;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  outline:none;
+  background:#fff;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color:var(--secondary);
+}
+
+.primary-btn {
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  color:white;
+  background:var(--primary);
+  font-weight:bold;
+}
+
+.primary-btn:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+.message {
+  font-size:13px;
+  margin-top:12px;
+  text-align:center;
+  color:var(--danger);
+  line-height:1.5;
+}
+
+/* APPLICATION */
+
+#appScreen {
+  min-height:100vh;
+}
+
+.topbar {
+  background:var(--primary);
+  color:white;
+  padding:15px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.brand {
+  font-size:17px;
+  font-weight:800;
+}
+
+.brand small {
+  display:block;
+  font-size:10px;
+  font-weight:normal;
+  opacity:.8;
+  margin-top:4px;
+}
+
+.user-info {
+  text-align:right;
+  font-size:12px;
+}
+
+.user-info button {
+  display:block;
+  margin-top:5px;
+  margin-left:auto;
+  border:1px solid #ffffff66;
+  background:transparent;
+  color:white;
+  padding:5px 9px;
+  border-radius:6px;
+  font-size:11px;
+}
+
+.main-layout {
+  display:flex;
+  min-height:calc(100vh - 65px);
+}
+
+.sidebar {
+  width:235px;
+  background:white;
+  padding:18px 12px;
+  border-right:1px solid var(--border);
+  flex-shrink:0;
+}
+
+.sidebar-title {
+  color:var(--muted);
+  font-size:10px;
+  font-weight:bold;
+  padding:10px;
+  letter-spacing:1px;
+}
+
+.nav-btn {
+  width:100%;
+  text-align:left;
+  padding:12px;
+  border:0;
+  background:white;
+  border-radius:9px;
+  margin-bottom:5px;
+  color:#334155;
+  font-size:13px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  background:#e6f4f1;
+  color:var(--primary);
+  font-weight:bold;
+}
+
+.content {
+  flex:1;
+  padding:22px;
+  min-width:0;
+}
+
+.page-heading {
+  margin-bottom:20px;
+}
+
+.page-heading h1 {
+  font-size:22px;
+  margin-bottom:6px;
+}
+
+.page-heading p {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.stat-card {
+  background:white;
+  padding:18px;
+  border-radius:13px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+}
+
+.stat-card .stat-icon {
+  font-size:24px;
+  margin-bottom:12px;
+}
+
+.stat-card p {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stat-card h2 {
+  font-size:22px;
+  margin-top:8px;
+  color:var(--primary);
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:18px;
+  margin-top:18px;
+  box-shadow:var(--shadow);
+}
+
+.panel h3 {
+  font-size:15px;
+  margin-bottom:14px;
+}
+
+.branch-select {
+  width:100%;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:white;
+}
+
+.branch-status {
+  margin-top:12px;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.alert {
+  padding:12px;
+  border-radius:9px;
+  background:#eff6ff;
+  color:#1e40af;
+  font-size:12px;
+  margin-top:15px;
+  line-height:1.5;
+}
+
+.footer {
+  margin-top:30px;
+  text-align:center;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.loading {
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+  .main-layout {
+    display:block;
+  }
+
+  .sidebar {
+    width:100%;
+    display:flex;
+    overflow-x:auto;
+    padding:8px;
+    border-right:none;
+    border-bottom:1px solid var(--border);
+  }
+
+  .sidebar-title {
+    display:none;
+  }
+
+  .nav-btn {
+    width:auto;
+    min-width:max-content;
+    margin:0 4px;
+    padding:11px;
+  }
+
+  .content {
+    padding:15px;
+  }
+
+  .topbar {
+    padding:13px;
+  }
+
+  .brand {
+    font-size:14px;
+  }
+
+  .cards {
+    gap:9px;
+  }
+
+  .stat-card {
+    padding:13px;
+  }
+
+  .stat-card h2 {
+    font-size:18px;
+  }
+
+  .page-heading h1 {
+    font-size:19px;
+  }
+}
+</style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
+<!-- PWA MANIFEST -->
+<link rel="manifest" href="./manifest.json">
+
+<!-- COULEUR APPLICATION -->
+<meta name="theme-color" content="#075e54">
+
+<!-- COMPATIBILITÉ MOBILE -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<!-- ICÔNES APPLICATION -->
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+  
+
+
+
+  
+</head>
+
+<body>
+
+<!-- CONNEXION -->
+
+<section id="loginScreen">
+  <div class="login-card">
+
+    <div class="logo">💊</div>
+
+    <div class="login-title">
+      GESTION PHARMACIE RAMBA
+    </div>
+
+    <div class="login-subtitle">
+      SYSTÈME DE GESTION PHARMACEUTIQUE
+    </div>
+
+    <form id="loginForm">
+
+      <div class="field">
+        <label>Adresse e-mail</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Votre adresse e-mail"
+          required
+          autocomplete="username">
+      </div>
+
+      <div class="field">
+        <label>Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Votre mot de passe"
+          required
+          autocomplete="current-password">
+      </div>
+
+      <button class="primary-btn" id="loginButton">
+        SE CONNECTER
+      </button>
+
+      <div id="loginMessage" class="message"></div>
+
+    </form>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+
+<section id="appScreen" class="hidden">
+
+  <header class="topbar">
+
+    <div class="brand">
+      💊 GESTION PHARMACIE RAMBA
+      <small>Système de gestion intégré</small>
+    </div>
+
+    <div class="user-info">
+      <span id="userName">Utilisateur</span>
+      <button onclick="logout()">Déconnexion</button>
+    </div>
+
+  </header>
+
+  <div class="main-layout">
+
+    <!-- MENU -->
+
+    <aside class="sidebar">
+
+      <div class="sidebar-title">MENU PRINCIPAL</div>
+
+      <button class="nav-btn active" onclick="showPage('dashboard',this)">
+        🏠 Tableau de bord
+      </button>
+
+      <button class="nav-btn" onclick="showPage('medicines',this)">
+        💊 Médicaments
+      </button>
+
+      <button class="nav-btn" onclick="showPage('stock',this)">
+        📦 Stock
+      </button>
+
+      <button class="nav-btn" onclick="showPage('purchases',this)">
+        🚚 Approvisionnement
+      </button>
+
+      <button class="nav-btn" onclick="showPage('sales',this)">
+        🛒 Ventes
+      </button>
+
+      <button class="nav-btn" onclick="showPage('invoices',this)">
+        🧾 Factures
+      </button>
+
+      <button class="nav-btn" onclick="showPage('cash',this)">
+        💰 Caisse
+      </button>
+
+      <button class="nav-btn" onclick="showPage('reports',this)">
+        📊 Rapports
+      </button>
+
+      <button class="nav-btn" onclick="showPage('history',this)">
+        📚 Historique
+      </button>
+
+      <button class="nav-btn" onclick="showPage('employees',this)">
+        👥 Employés
+      </button>
+
+    </aside>
+
+    <!-- CONTENU -->
+
+    <main class="content">
+
+      <div id="dashboardPage">
+
+        <div class="page-heading">
+          <h1>Tableau de bord</h1>
+          <p>Bienvenue dans Gestion Pharmacie Ramba.</p>
+        </div>
+
+        <div class="panel">
+          <h3>🏥 Sélectionner une pharmacie</h3>
+
+          <div class="field">
+            <select id="branchSelect" class="branch-select">
+              <option value="">Chargement des pharmacies...</option>
+            </select>
+          </div>
+
+          <div id="branchStatus" class="branch-status">
+            Sélectionnez votre établissement.
+          </div>
+        </div>
+
+        <div class="cards">
+
+          <div class="stat-card">
+            <div class="stat-icon">💊</div>
+            <p>Médicaments</p>
+            <h2 id="medicineCount">--</h2>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <p>Lots en stock</p>
+            <h2 id="batchCount">--</h2>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">🛒</div>
+            <p>Ventes du jour</p>
+            <h2 id="salesCount">--</h2>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <p>Chiffre d'affaires du jour</p>
+            <h2 id="salesAmount">-- BIF</h2>
+          </div>
+
+        </div>
+
+        <div class="panel">
+          <h3>🏢 Informations de l'établissement</h3>
+          <p id="selectedBranchName">Aucune pharmacie sélectionnée.</p>
+          <div class="alert">
+            Les données seront affichées selon la pharmacie sélectionnée
+            et les autorisations de votre compte.
+          </div>
+        </div>
+
+        <div class="footer">
+          GESTION PHARMACIE RAMBA © 2026
+          <br>Ville – Kamenge | Burundi
+        </div>
+
+      </div>
+
+      <div id="otherPage" class="hidden">
+        <div class="page-heading">
+          <h1 id="otherPageTitle">Module</h1>
+          <p>Gestion Pharmacie Ramba</p>
+        </div>
+        <div class="panel">
+          Ce module sera activé dans les prochaines parties.
+        </div>
+      </div>
+
+    </main>
+  </div>
+</section>
+
+<script>
+/* ==================================
+   CONFIGURATION SUPABASE
+================================== */
+
+const SUPABASE_URL =
+  "https://hxwakendowpsllawxink.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_xTcM3AjJCbpF8W_rbUOyxQ_jzCEeq8o";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+window.RAMBA_DB = db;
+
+/* ==================================
+   VARIABLES PRINCIPALES
+================================== */
+
+let currentUser = null;
+let currentProfile = null;
+let currentMemberships = [];
+let currentBranches = [];
+let selectedBranchId = null;
+let currentRole = null;
+
+/* ==================================
+   CONNEXION
+================================== */
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("loginMessage");
+
+  button.disabled = true;
+  button.textContent = "CONNEXION...";
+  message.textContent = "";
+
+  try {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    await loadUserData();
+
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+
+  } catch(error) {
+
+    message.textContent = "Erreur : " + error.message;
+
+    await db.auth.signOut();
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "SE CONNECTER";
+
+  }
+
+});
+
+/* ==================================
+   CHARGEMENT DU PROFIL
+================================== */
+
+async function loadUserData() {
+
+  if (!currentUser) {
+    throw new Error("Utilisateur non connecté.");
+  }
+
+  const { data: profile, error: profileError } =
+    await db
+      .from("profiles")
+      .select("id,full_name,phone,is_active")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  if (!profile) {
+    throw new Error("Profil utilisateur introuvable.");
+  }
+
+  if (!profile.is_active) {
+    throw new Error("Votre compte est désactivé.");
+  }
+
+  currentProfile = profile;
+
+  const { data: memberships, error: membershipError } =
+    await db
+      .from("memberships")
+      .select("id,user_id,branch_id,role")
+      .eq("user_id", currentUser.id);
+
+  if (membershipError) throw membershipError;
+
+  currentMemberships = memberships || [];
+
+  if (currentMemberships.length === 0) {
+    throw new Error("Aucune autorisation de pharmacie trouvée.");
+  }
+
+  currentRole = currentMemberships.some(
+    m => m.role === "SUPER_ADMIN"
+  ) ? "SUPER_ADMIN" : currentMemberships[0].role;
+
+  document.getElementById("userName").textContent =
+    profile.full_name || currentUser.email;
+
+  await loadBranches();
+
+}
+
+/* ==================================
+   CHARGEMENT DES PHARMACIES
+================================== */
+
+async function loadBranches() {
+
+  const { data, error } = await db
+    .from("branches")
+    .select("id,code,name,address,is_active")
+    .eq("is_active", true)
+    .order("name");
+
+  if (error) throw error;
+
+  const isSuperAdmin = currentMemberships.some(
+    m => m.role === "SUPER_ADMIN"
+  );
+
+  const allowedIds = currentMemberships
+    .map(m => m.branch_id)
+    .filter(Boolean);
+
+  currentBranches = (data || []).filter(branch => {
+
+    if (isSuperAdmin) return true;
+
+    return allowedIds.includes(branch.id);
+
+  });
+
+  if (currentBranches.length === 0) {
+    throw new Error("Aucune pharmacie accessible pour votre compte.");
+  }
+
+  const select = document.getElementById("branchSelect");
+
+  select.innerHTML = '<option value="">Choisir une pharmacie</option>';
+
+  currentBranches.forEach(branch => {
+
+    const option = document.createElement("option");
+
+    option.value = branch.id;
+    option.textContent = branch.name;
+
+    select.appendChild(option);
+
+  });
+
+  // Choisir automatiquement si une seule pharmacie est autorisée.
+  if (currentBranches.length === 1) {
+
+    select.value = currentBranches[0].id;
+    select.disabled = true;
+    setSelectedBranch(currentBranches[0].id);
+
+  } else {
+
+    select.disabled = false;
+
+    const previous = currentBranches.find(
+      b => b.id === selectedBranchId
+    );
+
+    if (previous) {
+      select.value = previous.id;
+      setSelectedBranch(previous.id);
+    }
+
+  }
+
+}
+
+/* ==================================
+   SELECTION PHARMACIE
+================================== */
+
+document.getElementById("branchSelect")
+.addEventListener("change", function() {
+
+  setSelectedBranch(this.value);
+
+});
+
+function setSelectedBranch(branchId) {
+
+  const branch = currentBranches.find(
+    b => b.id === branchId
+  );
+
+  if (!branch) {
+    selectedBranchId = null;
+
+    document.getElementById("branchStatus").textContent =
+      "Sélectionnez une pharmacie.";
+
+    document.getElementById("selectedBranchName").textContent =
+      "Aucune pharmacie sélectionnée.";
+
+    return;
+  }
+
+  selectedBranchId = branch.id;
+
+  document.getElementById("branchStatus").textContent =
+    "Pharmacie active : " + branch.name;
+
+  document.getElementById("selectedBranchName").textContent =
+    branch.name + (branch.address ? " – " + branch.address : "");
+
+  // Les autres modules utiliseront cet ID.
+  window.RAMBA_BRANCH_ID = branch.id;
+
+  window.dispatchEvent(
+    new CustomEvent("rambaBranchChanged", {
+      detail: { branchId: branch.id }
+    })
+  );
+
+  if (typeof window.loadDashboardData === "function") {
+    window.loadDashboardData();
+  }
+
+}
+
+/* ==================================
+   NAVIGATION
+================================== */
+
+function showPage(page, button) {
+
+  const dashboard = document.getElementById("dashboardPage");
+  const otherPage = document.getElementById("otherPage");
+  const otherTitle = document.getElementById("otherPageTitle");
+
+  if (!dashboard || !otherPage) {
+    console.error("DashboardPage canke otherPage ntibonetse.");
+    return;
+  }
+
+  // Kwerekana page yahisemwo
+  dashboard.classList.toggle("hidden", page !== "dashboard");
+  otherPage.classList.toggle("hidden", page === "dashboard");
+
+  // Guhindura bouton ikora
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  }
+
+  // Amazina ya modules
+  const titles = {
+    dashboard: "Tableau de bord",
+    medicines: "Gestion des médicaments",
+    stock: "Gestion du stock",
+    purchases: "Approvisionnement",
+    sales: "Ventes",
+    invoices: "Factures",
+    cash: "Caisse",
+    reports: "Rapports",
+    history: "Historique",
+    employees: "Gestion des employés"
+  };
+
+  if (otherTitle && page !== "dashboard") {
+    otherTitle.textContent = titles[page] || "Module";
+  }
+
+  // Fungura module yahisemwo
+  setTimeout(async function () {
+
+    try {
+
+      const inventory = window.RAMBA_INVENTORY;
+
+      if (page === "medicines") {
+
+        if (inventory &&
+            typeof inventory.loadMedicines === "function") {
+          await inventory.loadMedicines();
+        }
+
+      }
+
+      else if (page === "stock") {
+
+        if (inventory &&
+            typeof inventory.renderStock === "function") {
+
+          await inventory.renderStock();
+
+        } else {
+          console.error("RAMBA_INVENTORY.renderStock ntiboneka.");
+          alert("Module Stock ntirashoboye gufunguka.");
+        }
+
+      }
+
+      else if (page === "purchases") {
+
+        if (typeof window.renderPurchases === "function") {
+          await window.renderPurchases();
+        }
+
+      }
+
+    } catch (error) {
+
+      console.error("Erreur showPage:", error);
+      alert("Erreur: " + error.message);
+
+    }
+
+  }, 150);
+
+}
+
+
+
+
+
+
+
+
+
+/* ==================================
+   DECONNEXION
+================================== */
+
+async function logout() {
+
+  const confirmLogout = confirm(
+    "Voulez-vous vraiment vous déconnecter ?"
+  );
+
+  if (!confirmLogout) return;
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert("Erreur de déconnexion : " + error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
+  currentMemberships = [];
+  currentBranches = [];
+  selectedBranchId = null;
+
+  window.RAMBA_BRANCH_ID = null;
+
+  location.reload();
+
+}
+
+/* ==================================
+   RESTAURATION SESSION
+================================== */
+
+async function restoreSession() {
+
+  try {
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+
+      currentUser = data.session.user;
+
+      await loadUserData();
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+
+    }
+
+  } catch(error) {
+
+    console.error("Session :", error.message);
+
+  }
+
+}
+
+restoreSession();
+
+</script>
+
+
+<style>
+/* VERSION 2 - STOCK ET APPROVISIONNEMENT */
+
+.module-card {
+  background:white;
+  padding:17px;
+  border:1px solid #e2e8f0;
+  border-radius:13px;
+  margin-bottom:16px;
+}
+
+.module-card h3 {
+  font-size:16px;
+  margin-bottom:15px;
+  color:#075e54;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.form-field label {
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+
+.form-field input,
+.form-field select {
+  width:100%;
+  padding:12px;
+  border:1px solid #dbe3ea;
+  border-radius:8px;
+  background:white;
+  min-width:0;
+}
+
+.form-field.full {
+  grid-column:1/-1;
+}
+
+.module-btn {
+  background:#075e54;
+  color:white;
+  border:0;
+  padding:13px;
+  border-radius:9px;
+  width:100%;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+  width:100%;
+}
+
+.data-table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:550px;
+  font-size:12px;
+}
+
+.data-table th,
+.data-table td {
+  padding:12px 9px;
+  border-bottom:1px solid #e2e8f0;
+  text-align:left;
+}
+
+.data-table th {
+  background:#f1f5f9;
+  color:#475569;
+}
+
+.status-active {
+  color:#15803d;
+  font-weight:bold;
+}
+
+.status-expired {
+  color:#dc2626;
+  font-weight:bold;
+}
+
+.status-warning {
+  color:#d97706;
+  font-weight:bold;
+}
+
+.stock-summary {
+  background:#e6f4f1;
+  padding:12px;
+  border-radius:9px;
+  color:#075e54;
+  font-size:13px;
+  margin-top:12px;
+}
+
+@media(max-width:550px) {
+  .form-grid {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+
+<script>
+/* ======================================
+   RAMBA - VERSION 2
+   MEDICAMENTS ET APPROVISIONNEMENT
+====================================== */
+
+(function() {
+
+  const db = window.RAMBA_DB;
+
+  if (!db) {
+    console.error("Supabase non initialisé.");
+    return;
+  }
+
+  let medicineCache = [];
+  let batchCache = [];
+  let rambaCurrentPage = "dashboard";
+
+  const originalShowPage = window.showPage;
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c]));
+  }
+
+  function money(value) {
+    return Number(value || 0).toLocaleString("fr-FR");
+  }
+
+  function today() {
+    return new Date().toISOString().slice(0,10);
+  }
+
+  function showMessage(id, message, success=false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    el.textContent = message;
+    el.style.color = success ? "#15803d" : "#dc2626";
+  }
+
+  function selectedBranch() {
+    return window.RAMBA_BRANCH_ID || null;
+  }
+
+  function requireBranch() {
+    if (!selectedBranch()) {
+      alert("Veuillez d'abord sélectionner une pharmacie.");
+      return false;
+    }
+    return true;
+  }
+
+  /* ==================================
+     CHARGEMENT DES MEDICAMENTS
+  ================================== */
+
+  async function loadMedicines() {
+
+    const { data, error } = await db
+      .from("medicines")
+      .select(`
+        id,
+        code,
+        barcode,
+        name,
+        generic_name,
+        strength,
+        dosage_form,
+        unit_of_measure,
+        stock_unit,
+        units_per_box,
+        boxes_per_carton,
+        selling_price,
+        is_active
+      `)
+      .order("name");
+
+    if (error) throw error;
+
+    medicineCache = data || [];
+
+    return medicineCache;
+  }
+
+  /* ==================================
+     LISTE DES MEDICAMENTS
+  ================================== */
+
+  async function renderMedicines() {
+
+    const container = document.getElementById("medicineList");
+    if (!container) return;
+
+    container.innerHTML = "Chargement...";
+
+    try {
+
+      const medicines = await loadMedicines();
+
+      if (!medicines.length) {
+        container.innerHTML =
+          "<p>Aucun médicament enregistré.</p>";
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Médicament</th>
+                <th>Dosage</th>
+                <th>Unité</th>
+                <th>Prix vente</th>
+                <th>État</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${medicines.map(m => `
+                <tr>
+                  <td>${esc(m.code)}</td>
+                  <td>
+                    <b>${esc(m.name)}</b><br>
+                    ${esc(m.generic_name || "")}
+                  </td>
+                  <td>${esc(m.strength || "-")}</td>
+                  <td>${esc(m.selling_unit || m.stock_unit || m.unit_of_measure)}</td>
+                  <td>${money(m.selling_price)} BIF</td>
+                  <td>${m.is_active ? "Actif" : "Inactif"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+    } catch(error) {
+      container.textContent = "Erreur : " + error.message;
+    }
+  }
+
+  /* ==================================
+     ENREGISTREMENT MEDICAMENT
+  ================================== */
+
+  async function saveMedicine(event) {
+
+    event.preventDefault();
+
+    const form = event.target;
+    const button = form.querySelector("button[type=submit]");
+
+    button.disabled = true;
+    button.textContent = "Enregistrement...";
+
+    try {
+
+      const code = document.getElementById("medCode").value.trim();
+      const name = document.getElementById("medName").value.trim();
+
+      const unitsPerBox = Number(
+        document.getElementById("medUnitsBox").value
+      );
+
+      const boxesPerCarton = Number(
+        document.getElementById("medBoxesCarton").value
+      );
+
+      const purchasePrice = Number(
+        document.getElementById("medPurchasePrice").value
+      );
+
+      const sellingPrice = Number(
+        document.getElementById("medSellingPrice").value
+      );
+
+      const minimumStock = Number(
+        document.getElementById("medMinimum").value
+      );
+
+      const unit = document.getElementById("medUnit").value.trim();
+
+      if (!code || !name || !unit) {
+        throw new Error("Remplissez tous les champs obligatoires.");
+      }
+
+      if (
+        unitsPerBox < 1 ||
+        boxesPerCarton < 1 ||
+        purchasePrice < 0 ||
+        sellingPrice < 0 ||
+        minimumStock < 0
+      ) {
+        throw new Error("Vérifiez les quantités et les prix.");
+      }
+
+      const unitsPerCarton = unitsPerBox * boxesPerCarton;
+
+      const payload = {
+
+        code,
+        name,
+
+        barcode:
+          document.getElementById("medBarcode").value.trim() || null,
+
+        generic_name:
+          document.getElementById("medGeneric").value.trim() || null,
+
+        strength:
+          document.getElementById("medStrength").value.trim() || null,
+
+        dosage_form:
+          document.getElementById("medForm").value.trim() || null,
+
+        manufacturer:
+          document.getElementById("medManufacturer").value.trim() || null,
+
+        unit_of_measure:unit,
+        stock_unit:unit,
+        selling_unit:unit,
+
+        purchase_unit:"carton",
+
+        units_per_box:unitsPerBox,
+        boxes_per_carton:boxesPerCarton,
+
+        purchase_price_carton:
+          purchasePrice * unitsPerCarton,
+
+        selling_price:sellingPrice,
+
+        minimum_stock:minimumStock,
+
+        is_active:true,
+        prescription_required:false,
+        cold_chain_required:false,
+        controlled_medicine:false,
+
+        created_at:new Date().toISOString()
+
+      };
+
+      const { error } = await db
+        .from("medicines")
+        .insert(payload);
+
+      if (error) throw error;
+
+      showMessage(
+        "medicineMessage",
+        "Médicament enregistré avec succès.",
+        true
+      );
+
+      form.reset();
+
+      await renderMedicines();
+
+    } catch(error) {
+
+      showMessage(
+        "medicineMessage",
+        "Erreur : " + error.message
+      );
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = "ENREGISTRER LE MÉDICAMENT";
+
+    }
+  }
+
+  /* ==================================
+     FORMULAIRE APPROVISIONNEMENT
+  ================================== */
+
+  async function fillMedicineSelect() {
+
+    await loadMedicines();
+
+    const select = document.getElementById("purchaseMedicine");
+
+    if (!select) return;
+
+    select.innerHTML =
+      '<option value="">Sélectionner un médicament</option>';
+
+    medicineCache
+      .filter(m => m.is_active)
+      .forEach(m => {
+
+        const option = document.createElement("option");
+
+        option.value = m.id;
+        option.textContent = m.code + " - " + m.name;
+
+        select.appendChild(option);
+
+      });
+
+  }
+
+  /* ==================================
+     CALCUL AUTOMATIQUE QUANTITE
+  ================================== */
+
+  function calculateQuantity() {
+
+    const cartons = Number(
+      document.getElementById("receivedCartons")?.value || 0
+    );
+
+    const boxes = Number(
+      document.getElementById("receivedBoxes")?.value || 0
+    );
+
+    const units = Number(
+      document.getElementById("receivedUnits")?.value || 0
+    );
+
+    const totalBoxes = cartons * boxes;
+
+    const totalUnits = totalBoxes * units;
+
+    const output = document.getElementById("quantityPreview");
+
+    if (output) {
+      output.textContent =
+        money(totalUnits) + " unités au total";
+    }
+
+    return totalUnits;
+  }
+
+  /* ==================================
+     ENREGISTREMENT APPROVISIONNEMENT
+  ================================== */
+
+async function savePurchase(event) {
+
+  event.preventDefault();
+
+  if (!requireBranch()) return;
+
+  const form = event.target;
+  const button = form.querySelector("button[type=submit]");
+
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+
+  try {
+
+    const branchId = selectedBranch();
+
+    const medicineId =
+      document.getElementById("purchaseMedicine").value;
+
+    const lot =
+      document.getElementById("lotNumber").value.trim();
+
+    const expiry =
+      document.getElementById("expiryDate").value;
+
+    const manufacture =
+      document.getElementById("manufactureDate").value || null;
+
+    const cartons = Number(
+      document.getElementById("receivedCartons").value
+    );
+
+    const boxesPerCarton = Number(
+      document.getElementById("receivedBoxes").value
+    );
+
+    const unitsPerBox = Number(
+      document.getElementById("receivedUnits").value
+    );
+
+    const purchasePrice = Number(
+      document.getElementById("batchPurchasePrice").value
+    );
+
+    const sellingPrice = Number(
+      document.getElementById("batchSellingPrice").value
+    );
+
+    const quantity =
+      cartons * boxesPerCarton * unitsPerBox;
+
+    if (!medicineId || !lot || !expiry) {
+      throw new Error(
+        "Veuillez remplir les informations du lot."
+      );
+    }
+
+    if (
+      !Number.isFinite(quantity) ||
+      cartons < 1 ||
+      boxesPerCarton < 1 ||
+      unitsPerBox < 1 ||
+      quantity < 1
+    ) {
+      throw new Error(
+        "La quantité doit être supérieure à zéro."
+      );
+    }
+
+    if (
+      !Number.isFinite(purchasePrice) ||
+      !Number.isFinite(sellingPrice) ||
+      purchasePrice < 0 ||
+      sellingPrice < 0
+    ) {
+      throw new Error(
+        "Les prix sont invalides."
+      );
+    }
+
+    if (expiry < today()) {
+      throw new Error(
+        "Ce médicament est déjà périmé. Réception refusée."
+      );
+    }
+
+    if (manufacture && manufacture > expiry) {
+      throw new Error(
+        "La date de fabrication doit précéder la péremption."
+      );
+    }
+
+    const medicine = medicineCache.find(
+      m => m.id === medicineId
+    );
+
+    if (!medicine) {
+      throw new Error("Médicament introuvable.");
+    }
+
+    // 1. ENREGISTRER LE LOT ET RECUPERER SON ID
+
+    const now = new Date().toISOString();
+
+    const batchPayload = {
+
+      branch_id: branchId,
+      medicine_id: medicineId,
+      lot_number: lot,
+      manufacture_date: manufacture,
+      expiry_date: expiry,
+      quantity_base_units: quantity,
+      purchase_price: purchasePrice,
+      unit_cost: purchasePrice,
+      selling_price: sellingPrice,
+      status: "ACTIVE",
+      cartons_received: cartons,
+      units_per_box_snapshot: unitsPerBox,
+      boxes_per_carton_snapshot: boxesPerCarton,
+      received_at: now,
+      created_at: now
+
+    };
+
+    const { data: batch, error: batchError } = await db
+      .from("medicine_batches")
+      .insert(batchPayload)
+      .select("id")
+      .single();
+
+    if (batchError) throw batchError;
+
+    if (!batch || !batch.id) {
+      throw new Error(
+        "Le lot a été enregistré, mais son identifiant est introuvable."
+      );
+    }
+
+    // 2. ENREGISTRER LE MOUVEMENT D'ENTREE
+
+    const movementPayload = {
+
+      branch_id: branchId,
+      medicine_id: medicineId,
+      batch_id: batch.id,
+      movement_type: "RECEIPT",
+      quantity: quantity,
+      reference_number: lot,
+      notes: "Réception du lot " + lot,
+      performed_by: currentUser.id,
+      created_at: now
+
+    };
+
+    const { error: movementError } = await db
+      .from("stock_movements")
+      .insert(movementPayload);
+
+    if (movementError) {
+
+      showMessage(
+        "purchaseMessage",
+        "Le lot a été enregistré, mais le mouvement a échoué. ID du lot : " +
+        batch.id +
+        ". Erreur : " +
+        movementError.message
+      );
+
+      await renderStock();
+      return;
+    }
+
+    // 3. CONFIRMATION
+
+    showMessage(
+      "purchaseMessage",
+      "Approvisionnement et mouvement enregistrés avec succès : " +
+      quantity +
+      " unités ajoutées au stock.",
+      true
+    );
+
+    form.reset();
+
+    const preview =
+      document.getElementById("quantityPreview");
+
+    if (preview) {
+      preview.textContent = "0 unités au total";
+    }
+
+    await renderStock();
+
+  } catch (error) {
+
+    showMessage(
+      "purchaseMessage",
+      "Erreur : " + error.message
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "VALIDER L'APPROVISIONNEMENT";
+
+  }
+
+}
+
+
+
+
+
+
+
+
+  
+
+  /* ==================================
+     AFFICHAGE DU STOCK
+  ================================== */
+
+  async function renderStock() {
+
+    const container = document.getElementById("stockList");
+
+    if (!container) return;
+
+    if (!requireBranch()) {
+      container.textContent = "Sélectionnez une pharmacie.";
+      return;
+    }
+
+    container.innerHTML = "Chargement du stock...";
+
+    try {
+
+      const { data, error } = await db
+        .from("medicine_batches")
+        .select(`
+          id,
+          medicine_id,
+          branch_id,
+          lot_number,
+          expiry_date,
+          quantity_base_units,
+          selling_price,
+          status
+        `)
+        .eq("branch_id",selectedBranch())
+        .order("expiry_date",{ascending:true});
+
+      if (error) throw error;
+
+      batchCache = data || [];
+
+      await loadMedicines();
+
+      const medicineMap = new Map(
+        medicineCache.map(m => [m.id,m])
+      );
+
+      const activeBatches = batchCache.filter(
+        b => Number(b.quantity_base_units) > 0
+      );
+
+      const totalUnits = activeBatches.reduce(
+        (sum,b) => sum + Number(b.quantity_base_units),0
+      );
+
+      const expired = activeBatches.filter(
+        b => b.expiry_date < today()
+      ).length;
+
+      const soon = activeBatches.filter(b => {
+
+        const days = (
+          new Date(b.expiry_date + "T00:00:00") -
+          new Date(today() + "T00:00:00")
+        ) / 86400000;
+
+        return days >= 0 && days <= 90;
+
+      }).length;
+
+      const summary = document.getElementById("stockSummary");
+
+      if (summary) {
+
+        summary.innerHTML = `
+          <b>Quantité totale :</b> ${money(totalUnits)} unités
+          <br>
+          <b>Lots périmés :</b> ${expired}
+          <br>
+          <b>Lots expirant dans 90 jours :</b> ${soon}
+        `;
+
+      }
+
+      if (!batchCache.length) {
+        container.innerHTML = "Aucun lot enregistré.";
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Médicament</th>
+                <th>Lot</th>
+                <th>Quantité</th>
+                <th>Prix vente</th>
+                <th>Péremption</th>
+                <th>État</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${batchCache.map(b => {
+
+                const medicine = medicineMap.get(b.medicine_id);
+
+                const days = (
+                  new Date(b.expiry_date + "T00:00:00") -
+                  new Date(today() + "T00:00:00")
+                ) / 86400000;
+
+                let status = "Disponible";
+                let css = "status-active";
+
+                if (days < 0) {
+                  status = "PÉRIMÉ";
+                  css = "status-expired";
+                } else if (days <= 90) {
+                  status = "Expire bientôt";
+                  css = "status-warning";
+                }
+
+                if (Number(b.quantity_base_units) <= 0) {
+                  status = "Épuisé";
+                  css = "status-expired";
+                }
+
+                return `
+                  <tr>
+                    <td>${esc(medicine?.name || "Inconnu")}</td>
+                    <td>${esc(b.lot_number)}</td>
+                    <td>${money(b.quantity_base_units)}</td>
+                    <td>${money(b.selling_price)} BIF</td>
+                    <td>${esc(b.expiry_date)}</td>
+                    <td class="${css}">${status}</td>
+                  </tr>
+                `;
+
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+    } catch(error) {
+
+      container.textContent = "Erreur : " + error.message;
+
+    }
+
+  }
+
+  /* ==================================
+     INTERFACE MEDICAMENTS
+  ================================== */
+
+  function medicineHTML() {
+
+    return `
+      <div class="page-heading">
+        <h1>💊 Gestion des médicaments</h1>
+        <p>Catalogue central des médicaments Ramba.</p>
+      </div>
+
+      <div class="module-card">
+        <h3>Ajouter un médicament</h3>
+
+        <form id="medicineForm">
+
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label>Code médicament *</label>
+              <input id="medCode" required placeholder="MED-001">
+            </div>
+
+            <div class="form-field">
+              <label>Code-barres</label>
+              <input id="medBarcode" placeholder="Code-barres">
+            </div>
+
+            <div class="form-field full">
+              <label>Nom du médicament *</label>
+              <input id="medName" required placeholder="Ex : Paracétamol">
+            </div>
+
+            <div class="form-field">
+              <label>Nom générique</label>
+              <input id="medGeneric">
+            </div>
+
+            <div class="form-field">
+              <label>Dosage</label>
+              <input id="medStrength" placeholder="500 mg">
+            </div>
+
+            <div class="form-field">
+              <label>Forme pharmaceutique</label>
+              <input id="medForm" placeholder="Comprimé, sirop...">
+            </div>
+
+            <div class="form-field">
+              <label>Fabricant</label>
+              <input id="medManufacturer">
+            </div>
+
+            <div class="form-field">
+              <label>Unité de stock *</label>
+              <input id="medUnit" required value="unité">
+            </div>
+
+            <div class="form-field">
+              <label>Unités par boîte *</label>
+              <input id="medUnitsBox" type="number" min="1" value="1" required>
+            </div>
+
+            <div class="form-field">
+              <label>Boîtes par carton *</label>
+              <input id="medBoxesCarton" type="number" min="1" value="1" required>
+            </div>
+
+            <div class="form-field">
+              <label>Prix achat unitaire (BIF) *</label>
+              <input id="medPurchasePrice" type="number" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-field">
+              <label>Prix vente unitaire (BIF) *</label>
+              <input id="medSellingPrice" type="number" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-field full">
+              <label>Stock minimum (unités)</label>
+              <input id="medMinimum" type="number" min="0" value="0">
+            </div>
+
+          </div>
+
+          <button class="module-btn" type="submit">
+            ENREGISTRER LE MÉDICAMENT
+          </button>
+
+          <p id="medicineMessage" class="message"></p>
+
+        </form>
+      </div>
+
+      <div class="module-card">
+        <h3>Catalogue des médicaments</h3>
+        <div id="medicineList">Chargement...</div>
+      </div>
+    `;
+  }
+
+  /* ==================================
+     INTERFACE APPROVISIONNEMENT
+  ================================== */
+
+  function purchaseHTML() {
+
+    return `
+      <div class="page-heading">
+        <h1>🚚 Approvisionnement</h1>
+        <p>Entrée des médicaments par pharmacie et par lot.</p>
+      </div>
+
+      <div class="module-card">
+
+        <h3>Nouvelle réception de stock</h3>
+
+        <p class="stock-summary" id="purchaseBranch">
+          Pharmacie sélectionnée.
+        </p>
+
+        <form id="purchaseForm">
+
+          <div class="form-grid">
+
+            <div class="form-field full">
+              <label>Médicament *</label>
+              <select id="purchaseMedicine" required>
+                <option value="">Chargement...</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Numéro de lot *</label>
+              <input id="lotNumber" required placeholder="LOT-2026-001">
+            </div>
+
+            <div class="form-field">
+              <label>Date de fabrication</label>
+              <input id="manufactureDate" type="date">
+            </div>
+
+            <div class="form-field full">
+              <label>Date de péremption *</label>
+              <input id="expiryDate" type="date" required min="${today()}">
+            </div>
+
+            <div class="form-field">
+              <label>Nombre de cartons *</label>
+              <input id="receivedCartons" type="number" min="1" value="1" required>
+            </div>
+
+            <div class="form-field">
+              <label>Boîtes par carton *</label>
+              <input id="receivedBoxes" type="number" min="1" value="1" required>
+            </div>
+
+            <div class="form-field">
+              <label>Unités par boîte *</label>
+              <input id="receivedUnits" type="number" min="1" value="1" required>
+            </div>
+
+            <div class="form-field">
+              <label>Prix achat par unité (BIF) *</label>
+              <input id="batchPurchasePrice" type="number" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-field full">
+              <label>Prix vente par unité (BIF) *</label>
+              <input id="batchSellingPrice" type="number" min="0" step="0.01" required>
+            </div>
+
+          </div>
+
+          <div class="stock-summary">
+            Quantité calculée automatiquement :
+            <b id="quantityPreview">1 unités au total</b>
+          </div>
+
+          <button class="module-btn" type="submit">
+            VALIDER L'APPROVISIONNEMENT
+          </button>
+
+          <p id="purchaseMessage" class="message"></p>
+
+        </form>
+
+      </div>
+    `;
+  }
+
+  /* ==================================
+     INTERFACE STOCK
+  ================================== */
+
+  function stockHTML() {
+
+    return `
+      <div class="page-heading">
+        <h1>📦 Gestion du stock</h1>
+        <p>Stock et dates de péremption par établissement.</p>
+      </div>
+
+      <div class="module-card">
+        <h3>État du stock</h3>
+        <div id="stockSummary" class="stock-summary">
+          Chargement...
+        </div>
+      </div>
+
+      <div class="module-card">
+        <h3>Lots et dates de péremption</h3>
+        <div id="stockList">Chargement...</div>
+      </div>
+    `;
+  }
+
+  /* ==================================
+     NAVIGATION VERSION 2
+  ================================== */
+
+  window.showPage = async function(page,button) {
+
+    rambaCurrentPage = page;
+
+    if (originalShowPage) {
+      originalShowPage(page,button);
+    }
+
+    const container = document.getElementById("otherPage");
+
+    if (!container) return;
+
+    if (page === "medicines") {
+
+      container.innerHTML = medicineHTML();
+
+      document.getElementById("medicineForm")
+        .addEventListener("submit",saveMedicine);
+
+      await renderMedicines();
+
+    }
+
+    if (page === "purchases") {
+
+      container.innerHTML = purchaseHTML();
+
+      document.getElementById("purchaseForm")
+        .addEventListener("submit",savePurchase);
+
+      ["receivedCartons","receivedBoxes","receivedUnits"]
+        .forEach(id => {
+          document.getElementById(id)
+            .addEventListener("input",calculateQuantity);
+        });
+
+      const branch = currentBranches.find(
+        b => b.id === selectedBranch()
+      );
+
+      document.getElementById("purchaseBranch").textContent =
+        branch ? branch.name : "Aucune pharmacie sélectionnée";
+
+      await fillMedicineSelect();
+
+    }
+
+    if (page === "stock") {
+
+      container.innerHTML = stockHTML();
+
+      await renderStock();
+
+    }
+
+  };
+
+  /* ==================================
+     CHANGEMENT DE PHARMACIE
+  ================================== */
+
+  window.addEventListener("rambaBranchChanged",async function() {
+
+    if (rambaCurrentPage === "stock") {
+      await renderStock();
+    }
+
+    if (rambaCurrentPage === "purchases") {
+
+      const branch = currentBranches.find(
+        b => b.id === selectedBranch()
+      );
+
+      const element = document.getElementById("purchaseBranch");
+
+      if (element) {
+        element.textContent =
+          branch ? branch.name : "Aucune pharmacie sélectionnée";
+      }
+
+    }
+
+  });
+
+  /* ==================================
+     OUTILS ACCESSIBLES AUX AUTRES PARTIES
+  ================================== */
+
+  window.RAMBA_INVENTORY = {
+
+    loadMedicines,
+    renderMedicines,
+    renderStock,
+    calculateQuantity,
+
+    getMedicines:() => medicineCache,
+
+    getBatches:() => batchCache
+
+  };
+
+})();
+</script>
+
+
+
+
+<style>
+/* RAMBA VERSION 3 - VENTES */
+
+.sales-box {
+  background:white;
+  border:1px solid #e2e8f0;
+  border-radius:13px;
+  padding:16px;
+  margin-bottom:16px;
+}
+
+.sales-box h3 {
+  color:#075e54;
+  margin-bottom:14px;
+  font-size:16px;
+}
+
+.sales-form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.sales-field {
+  min-width:0;
+}
+
+.sales-field.full {
+  grid-column:1/-1;
+}
+
+.sales-field label {
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+
+.sales-field input,
+.sales-field select {
+  width:100%;
+  padding:12px;
+  border:1px solid #dbe3ea;
+  border-radius:8px;
+  background:white;
+}
+
+.sales-button {
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:9px;
+  background:#075e54;
+  color:white;
+  font-weight:bold;
+  margin-top:13px;
+}
+
+.sales-button:disabled {
+  opacity:.5;
+}
+
+.sales-total {
+  background:#e6f4f1;
+  padding:16px;
+  border-radius:10px;
+  margin-top:15px;
+}
+
+.sales-total strong {
+  display:block;
+  font-size:24px;
+  color:#075e54;
+  margin-top:5px;
+}
+
+.sales-line {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #e2e8f0;
+  font-size:13px;
+}
+
+.sales-remove {
+  border:0;
+  background:#fee2e2;
+  color:#b91c1c;
+  padding:7px 10px;
+  border-radius:7px;
+}
+
+.sales-result {
+  background:#ecfdf5;
+  color:#166534;
+  padding:15px;
+  border-radius:10px;
+  margin-top:15px;
+  font-size:13px;
+  line-height:1.7;
+}
+
+@media(max-width:450px) {
+  .sales-form-grid {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+
+<script>
+/* ======================================
+   RAMBA VERSION 3 - MODULE VENTES
+====================================== */
+
+(function() {
+
+  const db = window.RAMBA_DB;
+
+  if (!db) {
+    console.error("Supabase non initialisé.");
+    return;
+  }
+
+  let salesMedicines = [];
+  let salesBatches = [];
+  let salesCart = [];
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c]));
+  }
+
+  function formatMoney(value) {
+    return Number(value || 0).toLocaleString("fr-FR");
+  }
+
+  function branchId() {
+    return window.RAMBA_BRANCH_ID || null;
+  }
+
+
+function currentDate() {
+
+  const now = new Date();
+
+  const year = now.getFullYear();
+
+  const month = String(
+    now.getMonth() + 1
+  ).padStart(2,"0");
+
+  const day = String(
+    now.getDate()
+  ).padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+}
+
+
+
+  
+
+  function getAvailableBatches(medicineId) {
+
+    return salesBatches
+      .filter(b =>
+        b.medicine_id === medicineId &&
+        b.expiry_date >= currentDate() &&
+        Number(b.quantity_base_units) > 0
+      )
+      .sort((a,b) =>
+        a.expiry_date.localeCompare(b.expiry_date)
+      );
+
+  }
+
+  /* ==================================
+     CHARGER STOCK POUR LA VENTE
+  ================================== */
+
+
+async function loadSalesData() {
+
+  if (!branchId()) {
+    throw new Error("Sélectionnez une pharmacie.");
+  }
+
+  salesMedicines =
+    await window.RAMBA_INVENTORY.loadMedicines();
+
+  const {data,error} = await db
+    .from("medicine_batches")
+    .select(`
+      id,
+      branch_id,
+      medicine_id,
+      lot_number,
+      expiry_date,
+      quantity_base_units,
+      selling_price
+    `)
+    .eq("branch_id",branchId())
+    .gt("quantity_base_units",0)
+    .order("expiry_date",{ascending:true});
+
+  if(error) throw error;
+
+  // Harimwo n'ama lots expirés kugira zimenyeshwe
+  salesBatches = data || [];
+
+}
+
+
+
+
+
+  
+
+  /* ==================================
+     CALCUL PRIX FEFO
+  ================================== */
+
+  function calculateItem(medicineId,quantity) {
+
+    let remaining = Number(quantity);
+    let total = 0;
+    let available = 0;
+
+    const batches = getAvailableBatches(medicineId);
+
+    batches.forEach(batch => {
+
+      const stock = Number(batch.quantity_base_units);
+
+      available += stock;
+
+      if (remaining <= 0) return;
+
+      const take = Math.min(remaining,stock);
+
+      total += take * Number(batch.selling_price);
+
+      remaining -= take;
+
+    });
+
+    return {
+      total,
+      available,
+      remaining,
+      valid:remaining === 0
+    };
+
+  }
+
+  function calculateCartTotal() {
+
+    return salesCart.reduce((sum,item) => {
+
+      return sum + calculateItem(
+        item.medicine_id,
+        item.quantity
+      ).total;
+
+    },0);
+
+  }
+
+  /* ==================================
+     AJOUT AU PANIER
+  ================================== */
+
+
+function addToCart() {
+
+  const medicineId =
+    document.getElementById("saleMedicine").value;
+
+  const quantity = Number(
+    document.getElementById("saleQuantity").value
+  );
+
+  if(!medicineId){
+    alert("Sélectionnez un médicament.");
+    return;
+  }
+
+  if(!Number.isInteger(quantity) || quantity <= 0){
+    alert("Quantité invalide.");
+    return;
+  }
+
+  const medicine = salesMedicines.find(
+    m => m.id === medicineId
+  );
+
+  if(!medicine){
+    alert("Médicament introuvable.");
+    return;
+  }
+
+  const allBatches = salesBatches.filter(
+    b => b.medicine_id === medicineId &&
+         Number(b.quantity_base_units) > 0
+  );
+
+  const validBatches = allBatches.filter(
+    b => b.expiry_date >= currentDate()
+  );
+
+  if(!validBatches.length && allBatches.length){
+
+    alert(
+      "PRODUIT EXPIRÉ : Vente interdite.\n" +
+      "Tous les lots disponibles ont dépassé leur date de péremption."
+    );
+
+    return;
+  }
+
+  if(!validBatches.length){
+
+    alert(
+      "RUPTURE DE STOCK : Ce médicament n'est pas disponible."
+    );
+
+    return;
+  }
+
+  const existing = salesCart.find(
+    item => item.medicine_id === medicineId
+  );
+
+  const newQuantity =
+    quantity + (existing ? existing.quantity : 0);
+
+  const calculation = calculateItem(
+    medicineId,
+    newQuantity
+  );
+
+  if(!calculation.valid){
+
+    alert(
+      "STOCK INSUFFISANT.\nDisponible : " +
+      calculation.available +
+      "\nDemandé : " + newQuantity
+    );
+
+    return;
+  }
+
+  if(existing){
+    existing.quantity = newQuantity;
+  }else{
+    salesCart.push({
+      medicine_id:medicineId,
+      quantity:quantity
+    });
+  }
+
+  document.getElementById("saleQuantity").value = 1;
+
+  renderCart();
+
+}
+
+
+
+
+  
+
+  /* ==================================
+     SUPPRIMER LIGNE PANIER
+  ================================== */
+
+  function removeCartItem(medicineId) {
+
+    salesCart = salesCart.filter(
+      item => item.medicine_id !== medicineId
+    );
+
+    renderCart();
+
+  }
+
+  /* ==================================
+     AFFICHAGE PANIER
+  ================================== */
+
+  function renderCart() {
+
+    const container = document.getElementById("salesCart");
+
+    if (!container) return;
+
+    if (!salesCart.length) {
+
+      container.innerHTML =
+        "<p>Aucun médicament ajouté.</p>";
+
+      document.getElementById("saleTotal").textContent =
+        "0 BIF";
+
+      return;
+
+    }
+
+    let html = "";
+
+    salesCart.forEach(item => {
+
+      const medicine = salesMedicines.find(
+        m => m.id === item.medicine_id
+      );
+
+      const calculation = calculateItem(
+        item.medicine_id,
+        item.quantity
+      );
+
+      html += `
+        <div class="sales-line">
+
+          <div>
+            <b>${escapeHTML(medicine?.name || "Médicament")}</b>
+            <br>
+            Quantité : ${item.quantity}
+            <br>
+            <b>${formatMoney(calculation.total)} BIF</b>
+          </div>
+
+          <button
+            type="button"
+            class="sales-remove"
+            data-remove="${escapeHTML(item.medicine_id)}">
+            Retirer
+          </button>
+
+        </div>
+      `;
+
+    });
+
+    container.innerHTML = html;
+
+    container.querySelectorAll("[data-remove]")
+      .forEach(button => {
+
+        button.addEventListener("click",() => {
+          removeCartItem(button.dataset.remove);
+        });
+
+      });
+
+    document.getElementById("saleTotal").textContent =
+      formatMoney(calculateCartTotal()) + " BIF";
+
+  }
+
+  /* ==================================
+     ENREGISTRER VENTE
+  ================================== */
+
+async function submitSale(event) {
+
+  if (event) event.preventDefault();
+
+  try {
+
+    // 1. VERIFICATION DES AUTORISATIONS
+    if (!currentUser) {
+      throw new Error("Veuillez vous connecter.");
+    }
+
+    if (typeof canMakeSales === "function" && !canMakeSales()) {
+      throw new Error("Vous n'avez pas l'autorisation d'effectuer une vente.");
+    }
+
+    const selectedBranch = branchId();
+
+    if (!selectedBranch) {
+      throw new Error("Veuillez sélectionner une pharmacie.");
+    }
+
+    if (!salesCart || salesCart.length === 0) {
+      throw new Error("Le panier est vide.");
+    }
+
+    // 2. DATE DU JOUR
+    const today = currentDate();
+
+    // 3. ACTUALISER LE STOCK DEPUIS SUPABASE
+    const { data: freshBatches, error: stockError } = await db
+      .from("medicine_batches")
+      .select("*")
+      .eq("branch_id", selectedBranch)
+      .gt("quantity_base_units", 0);
+
+    if (stockError) throw stockError;
+
+    salesBatches = freshBatches || [];
+
+    // 4. VERIFIER CHAQUE MEDICAMENT
+    for (const item of salesCart) {
+
+      const medicine = salesMedicines.find(
+        m => m.id === item.medicine_id
+      );
+
+      if (!medicine) {
+        throw new Error("Médicament introuvable.");
+      }
+
+      const batches = salesBatches.filter(
+        b => b.medicine_id === item.medicine_id
+      );
+
+      const expiredBatches = batches.filter(
+        b => b.expiry_date && b.expiry_date < today
+      );
+
+      const validBatches = batches.filter(
+        b => b.expiry_date && b.expiry_date >= today
+      );
+
+      if (validBatches.length === 0) {
+
+        if (expiredBatches.length > 0) {
+          throw new Error(
+            "VENTE INTERDITE : " + medicine.name +
+            " possède uniquement des lots expirés."
+          );
+        }
+
+        throw new Error(
+          "STOCK INDISPONIBLE : " + medicine.name
+        );
+      }
+
+      const availableStock = validBatches.reduce(
+        (total, batch) =>
+          total + Number(batch.quantity_base_units || 0),
+        0
+      );
+
+      if (availableStock < Number(item.quantity)) {
+        throw new Error(
+          "STOCK INSUFFISANT : " + medicine.name +
+          ". Disponible : " + availableStock +
+          ". Demandé : " + item.quantity
+        );
+      }
+    }
+
+    // 5. VERIFIER LE CALCUL DU PANIER
+    const freshResult = salesCart.map(item => {
+      const result = calculateItem(item);
+
+      if (!result) {
+        throw new Error("Erreur de calcul du panier.");
+      }
+
+      return result;
+    });
+
+    // 6. PREPARER LES ARTICLES
+    const items = salesCart.map(item => ({
+      medicine_id: item.medicine_id,
+      quantity: Number(item.quantity)
+    }));
+
+    // 7. INFORMATIONS CLIENT
+    const customerName =
+      document.getElementById("customerName")?.value?.trim() || "";
+
+    const customerPhone =
+      document.getElementById("customerPhone")?.value?.trim() || "";
+
+    const paymentMethod =
+      document.getElementById("paymentMethod")?.value || "CASH";
+
+    // 8. EVITER LES DOUBLE CLICS
+    const submitButton = event?.submitter;
+
+    if (submitButton) submitButton.disabled = true;
+
+    // 9. ENREGISTRER LA VENTE
+    const { data, error } = await db.rpc(
+      "ramba_create_sale",
+      {
+        p_branch_id: selectedBranch,
+        p_items: items,
+        p_customer_name: customerName || null,
+        p_customer_phone: customerPhone || null,
+        p_payment_method: paymentMethod
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error(
+        data?.message || "La vente n'a pas pu être enregistrée."
+      );
+    }
+
+    // 10. CONFIRMATION
+    alert(
+      "VENTE ENREGISTRÉE AVEC SUCCÈS !\n\n" +
+      "Facture : " + (data.invoice_number || "Enregistrée") +
+      "\nTotal : " + Number(data.total_amount || 0).toLocaleString("fr-FR") + " BIF"
+    );
+
+    // 11. VIDER LE PANIER APRES SUCCES
+    salesCart = [];
+
+    // 12. ACTUALISER LES DONNEES
+    if (typeof loadStock === "function") {
+      await loadStock();
+    }
+
+    if (typeof loadSales === "function") {
+      await loadSales();
+    }
+
+    if (typeof loadDashboard === "function") {
+      await loadDashboard();
+    }
+
+    if (typeof renderSalesCart === "function") {
+      renderSalesCart();
+    }
+
+  } catch (error) {
+
+    console.error("Erreur submitSale :", error);
+
+    alert(
+      "ERREUR DE VENTE :\n" +
+      (error.message || "Une erreur inattendue est survenue.")
+    );
+
+  } finally {
+
+    const submitButton = event?.submitter;
+
+    if (submitButton) submitButton.disabled = false;
+
+  }
+}
+
+
+
+
+
+
+
+  
+
+  /* ==================================
+     INTERFACE VENTES
+  ================================== */
+
+  function salesHTML() {
+
+    return `
+      <div class="page-heading">
+        <h1>🛒 Gestion des ventes</h1>
+        <p>Vente des médicaments et encaissement.</p>
+      </div>
+
+      <div class="sales-box">
+        <h3>Nouvelle vente</h3>
+
+        <div class="stock-summary" id="salesBranch">
+          Pharmacie sélectionnée.
+        </div>
+
+        <form id="saleForm">
+
+          <div class="sales-form-grid">
+
+            <div class="sales-field full">
+              <label>Médicament disponible *</label>
+              <select id="saleMedicine" required>
+                <option value="">Sélectionner un médicament</option>
+              </select>
+            </div>
+
+            <div class="sales-field">
+              <label>Quantité *</label>
+              <input
+                type="number"
+                id="saleQuantity"
+                min="1"
+                step="1"
+                value="1"
+                required>
+            </div>
+
+            <div class="sales-field">
+              <label>Mode de paiement *</label>
+              <select id="paymentMethod" required>
+                <option value="CASH">Espèces</option>
+                <option value="MOBILE_MONEY">Mobile Money</option>
+                <option value="BANK">Banque</option>
+                <option value="CARD">Carte bancaire</option>
+              </select>
+            </div>
+
+            <div class="sales-field">
+              <label>Nom du client</label>
+              <input id="customerName" placeholder="Nom du client">
+            </div>
+
+            <div class="sales-field">
+              <label>Téléphone du client</label>
+              <input id="customerPhone" placeholder="Téléphone">
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="sales-button"
+            id="addToCart">
+            + AJOUTER AU PANIER
+          </button>
+
+          <div class="sales-box" style="margin-top:16px">
+            <h3>Panier de vente</h3>
+            <div id="salesCart">
+              Aucun médicament ajouté.
+            </div>
+
+            <div class="sales-total">
+              TOTAL À PAYER
+              <strong id="saleTotal">0 BIF</strong>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="sales-button"
+            id="completeSale">
+            CONFIRMER LA VENTE
+          </button>
+
+          <div id="saleResult"></div>
+
+        </form>
+      </div>
+
+      <div class="sales-box">
+        <h3>Règles de sécurité</h3>
+        <p style="font-size:13px;line-height:1.8">
+          ✓ Contrôle du stock disponible<br>
+          ✓ Refus des médicaments périmés<br>
+          ✓ Sortie automatique selon FEFO<br>
+          ✓ Prix de vente enregistré par lot<br>
+          ✓ Paiement enregistré automatiquement<br>
+          ✓ Facture avec numéro unique
+        </p>
+      </div>
+    `;
+  }
+
+  /* ==================================
+     INITIALISATION
+  ================================== */
+
+  async function openSales() {
+
+    const container = document.getElementById("otherPage");
+
+    container.innerHTML = salesHTML();
+
+    document.getElementById("addToCart")
+      .addEventListener("click",addToCart);
+
+    document.getElementById("saleForm")
+      .addEventListener("submit",submitSale);
+
+    const branch = currentBranches.find(
+      b => b.id === branchId()
+    );
+
+    document.getElementById("salesBranch").textContent =
+      branch ? branch.name : "Aucune pharmacie sélectionnée";
+
+    try {
+
+      await loadSalesData();
+
+      const select = document.getElementById("saleMedicine");
+
+      const availableMedicines = salesMedicines.filter(m => {
+
+        return salesBatches.some(b =>
+          b.medicine_id === m.id &&
+          b.expiry_date >= currentDate() &&
+          Number(b.quantity_base_units) > 0
+        );
+
+      });
+
+      select.innerHTML =
+        '<option value="">Sélectionner un médicament</option>';
+
+      availableMedicines.forEach(m => {
+
+        const option = document.createElement("option");
+
+        option.value = m.id;
+
+        option.textContent = m.name;
+
+        select.appendChild(option);
+
+      });
+
+      if(!availableMedicines.length) {
+
+        select.innerHTML =
+          '<option value="">Aucun médicament disponible</option>';
+
+      }
+
+    } catch(error) {
+
+      alert("Impossible de charger les stocks : " + error.message);
+
+    }
+
+    renderCart();
+
+  }
+
+  /* ==================================
+     NAVIGATION
+  ================================== */
+
+  const previousShowPage = window.showPage;
+
+  window.showPage = async function(page,button) {
+
+    if(previousShowPage) {
+      await previousShowPage(page,button);
+    }
+
+    if(page === "sales") {
+      await openSales();
+    }
+
+  };
+
+  /* ==================================
+     CHANGEMENT DE PHARMACIE
+  ================================== */
+
+  window.addEventListener("rambaBranchChanged",async function() {
+
+    if (
+      document.getElementById("salesCart") &&
+      !document.getElementById("otherPage").classList.contains("hidden")
+    ) {
+
+      salesCart = [];
+
+      await openSales();
+
+    }
+
+  });
+
+  window.RAMBA_SALES = {
+    reload:loadSalesData,
+    getCart:() => salesCart
+  };
+
+})();
+</script>
+
+
+<!-- ==========================================
+ GESTION PHARMACIE RAMBA — VERSION 4/4
+ FACTURES + PDF + WHATSAPP + CAISSE
+ RAPPORTS + HISTORIQUE + DASHBOARD DG
+========================================== -->
+
+<style>
+.r4-wrap{padding:14px;max-width:1100px;margin:auto;color:#172b2a}
+.r4-card{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #00000008}
+.r4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.r4-stat{background:#f0fdfa;border:1px solid #ccfbf1;border-radius:12px;padding:14px}
+.r4-stat small{color:#64748b;display:block}
+.r4-stat strong{font-size:20px;color:#075e54;display:block;margin-top:6px}
+.r4-btn{background:#075e54;color:white;border:0;border-radius:9px;padding:11px 14px;margin:4px;cursor:pointer}
+.r4-btn.alt{background:#e2e8f0;color:#134e4a}
+.r4-input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 10px;background:white}
+.r4-table{width:100%;border-collapse:collapse;font-size:13px}
+.r4-table th,.r4-table td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}
+.r4-table th{background:#f1f5f9}
+.r4-scroll{overflow-x:auto}
+.r4-muted{color:#64748b;font-size:12px}
+.r4-title{font-size:19px;font-weight:700;color:#075e54;margin:8px 0 14px}
+.r4-actions{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:500px){.r4-table{min-width:600px}}
+</style>
+
+<script>
+(function(){
+"use strict";
+
+const db = window.RAMBA_DB;
+
+if(!db){
+  console.error("RAMBA_DB ntiraboneka. Raba ko version 1/4 yatanguye neza.");
+  return;
+}
+
+const money = n => Number(n||0).toLocaleString("fr-FR") + " BIF";
+const today = () => new Date().toISOString().slice(0,10);
+
+function branchId(){
+  return window.RAMBA_BRANCH_ID ||
+    (Array.isArray(window.currentBranches) &&
+     window.currentBranches[0] ? window.currentBranches[0].id : null);
+}
+
+function pageContainer(){
+  return document.getElementById("otherPage");
+}
+
+function setPage(html){
+  const el=pageContainer();
+  if(!el){alert("Page otherPage ntibonetse. Raba version 1/4.");return;}
+  el.innerHTML='<div class="r4-wrap">'+html+'</div>';
+  el.classList.remove("hidden");
+}
+
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[c]);
+}
+
+function dateStart(d){
+  return d+"T00:00:00";
+}
+function dateEnd(d){
+  return d+"T23:59:59";
+}
+
+function activeBranchName(){
+  const id=branchId();
+  const list=window.currentBranches||[];
+  const b=list.find(x=>x.id===id);
+  return b?.name || "Pharmacie Ramba";
+}
+
+/* =====================================
+   1. FACTURES
+===================================== */
+
+window.RAMBA_V4 = window.RAMBA_V4 || {};
+
+window.RAMBA_V4.openInvoices = async function(){
+  const bid=branchId();
+  if(!bid){alert("Banza uhitemwo pharmacie.");return;}
+
+  setPage(`
+    <div class="r4-title">🧾 Factures</div>
+    <div class="r4-card">
+      <label>Rechercher facture</label>
+      <input id="r4InvoiceSearch" class="r4-input"
+        placeholder="Numero facture canke izina ry'umukiriya">
+      <button class="r4-btn" onclick="RAMBA_V4.searchInvoices()">Rechercher</button>
+    </div>
+    <div id="r4InvoiceResults">Chargement...</div>
+  `);
+
+  await window.RAMBA_V4.searchInvoices();
+};
+
+window.RAMBA_V4.searchInvoices = async function(){
+  const bid=branchId();
+  const q=(document.getElementById("r4InvoiceSearch")?.value||"").trim();
+
+  let request=db.from("sales")
+    .select("id,invoice_number,customer_name,customer_phone,total_amount,amount_paid,payment_status,status,created_at")
+    .eq("branch_id",bid)
+    .order("created_at",{ascending:false})
+    .limit(100);
+
+  if(q) request=request.ilike("invoice_number","%"+q+"%");
+
+  const {data,error}=await request;
+  const box=document.getElementById("r4InvoiceResults");
+  if(!box)return;
+
+  if(error){
+    box.innerHTML='<div class="r4-card">Erreur: '+esc(error.message)+'</div>';
+    return;
+  }
+
+  if(!data?.length){
+    box.innerHTML='<div class="r4-card">Aucune facture trouvée.</div>';
+    return;
+  }
+
+  box.innerHTML='<div class="r4-card r4-scroll"><table class="r4-table"><thead><tr>'+
+    '<th>Facture</th><th>Client</th><th>Total</th><th>Payé</th><th>Date</th><th>Action</th>'+
+    '</tr></thead><tbody>'+
+    data.map(s=>`<tr>
+      <td>${esc(s.invoice_number)}</td>
+      <td>${esc(s.customer_name||"Client")}</td>
+      <td>${money(s.total_amount)}</td>
+      <td>${money(s.amount_paid)}</td>
+      <td>${esc(new Date(s.created_at).toLocaleDateString("fr-FR"))}</td>
+      <td><button class="r4-btn" onclick="RAMBA_V4.printInvoice('${s.id}')">Ouvrir</button></td>
+    </tr>`).join("")+
+    '</tbody></table></div>';
+};
+
+/* =====================================
+   2. IMPRIMER / PDF / WHATSAPP
+===================================== */
+
+window.RAMBA_V4.printInvoice = async function(saleId){
+  const {data:sale,error}=await db.from("sales")
+    .select("*").eq("id",saleId).single();
+
+  if(error||!sale){
+    alert("Facture ntibonetse: "+(error?.message||""));
+    return;
+  }
+
+  const {data:items,error:itemError}=await db.from("sale_items")
+    .select("*, medicines(name,code)")
+    .eq("sale_id",saleId);
+
+  if(itemError){
+    alert("Ntivyashobotse kuronka imiti iri kuri facture: "+itemError.message);
+    return;
+  }
+
+  const {data:payments}=await db.from("payments")
+    .select("amount,payment_method,created_at")
+    .eq("sale_id",saleId)
+    .order("created_at",{ascending:true});
+
+  const rows=(items||[]).map(i=>`
+    <tr>
+      <td>${esc(i.medicines?.name||"Médicament")}</td>
+      <td>${Number(i.quantity||0)}</td>
+      <td>${money(i.unit_price)}</td>
+      <td>${money(i.line_total)}</td>
+    </tr>`).join("");
+
+  const paid=Number(sale.amount_paid||0);
+  const total=Number(sale.total_amount||0);
+  const balance=Math.max(0,total-paid);
+
+  const paymentText=(payments||[]).map(p=>
+    `${p.payment_method||"Paiement"}: ${money(p.amount)}`
+  ).join("\n");
+
+  const invoiceText=
+`PHARMACIE RAMBA
+${activeBranchName()}
+FACTURE: ${sale.invoice_number}
+Date: ${new Date(sale.created_at).toLocaleString("fr-FR")}
+Client: ${sale.customer_name||"Client"}
+
+${(items||[]).map(i=>
+  `${i.medicines?.name||"Médicament"} x${i.quantity} = ${money(i.line_total)}`
+).join("\n")}
+
+TOTAL: ${money(total)}
+PAYE: ${money(paid)}
+RESTE: ${money(balance)}
+Merci de votre confiance.`;
+
+  const html=`
+  <!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Facture ${esc(sale.invoice_number)}</title>
+  <style>
+  body{font-family:Arial,sans-serif;padding:25px;color:#172b2a}
+  h1{color:#075e54;text-align:center}
+  .center{text-align:center}
+  table{width:100%;border-collapse:collapse;margin-top:20px}
+  th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+  .total{margin-top:20px;text-align:right;font-size:18px}
+  .btn{padding:12px;background:#075e54;color:white;border:0;border-radius:8px;margin:5px}
+  @media print{.no-print{display:none}body{padding:0}}
+  </style></head><body>
+  <div class="center">
+    <h1>PHARMACIE RAMBA</h1>
+    <p>${esc(activeBranchName())}</p>
+    <h2>FACTURE</h2>
+  </div>
+  <p><b>N°:</b> ${esc(sale.invoice_number)}</p>
+  <p><b>Date:</b> ${esc(new Date(sale.created_at).toLocaleString("fr-FR"))}</p>
+  <p><b>Client:</b> ${esc(sale.customer_name||"Client")}</p>
+  <p><b>Téléphone:</b> ${esc(sale.customer_phone||"—")}</p>
+  <table><thead><tr><th>Médicament</th><th>Qté</th><th>Prix</th><th>Total</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  <div class="total">
+    <p>Total: <b>${money(total)}</b></p>
+    <p>Payé: <b>${money(paid)}</b></p>
+    <p>Reste: <b>${money(balance)}</b></p>
+  </div>
+  <p><b>Paiements:</b><br>${esc(paymentText||"—").replace(/\n/g,"<br>")}</p>
+  <p class="center">Merci de votre confiance.</p>
+  <div class="no-print center">
+    <button class="btn" onclick="window.print()">Imprimer / Enregistrer PDF</button>
+    <button class="btn" onclick="window.close()">Fermer</button>
+  </div>
+  </body></html>`;
+
+  const win=window.open("","_blank");
+  if(!win){
+    alert("Autorisez les fenêtres popup dans votre navigateur.");
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+
+  window.RAMBA_V4.shareInvoice = function(){
+    const phone=(sale.customer_phone||"").replace(/\D/g,"");
+    const url="https://wa.me/"+phone+"?text="+encodeURIComponent(invoiceText);
+    if(!phone){
+      alert("Numero ya WhatsApp y'umukiriya ntiri muri facture.");
+      return;
+    }
+    window.open(url,"_blank");
+  };
+};
+
+/* =====================================
+   3. CAISSE DU JOUR
+===================================== */
+
+window.RAMBA_V4.openCash = async function(){
+  const bid=branchId();
+  if(!bid){alert("Banza uhitemwo pharmacie.");return;}
+
+  setPage(`
+    <div class="r4-title">💰 Caisse du jour</div>
+    <div class="r4-card">
+      <label>Itariki</label>
+      <input type="date" id="r4CashDate" class="r4-input" value="${today()}">
+      <button class="r4-btn" onclick="RAMBA_V4.loadCash()">Afficher</button>
+    </div>
+    <div id="r4CashResults">Chargement...</div>
+  `);
+  await window.RAMBA_V4.loadCash();
+};
+
+window.RAMBA_V4.loadCash = async function(){
+  const bid=branchId();
+  const d=document.getElementById("r4CashDate")?.value||today();
+
+  const {data,error}=await db.from("payments")
+    .select("amount,payment_method,created_at,sale_id")
+    .eq("branch_id",bid)
+    .gte("created_at",dateStart(d))
+    .lte("created_at",dateEnd(d))
+    .order("created_at",{ascending:false});
+
+  const box=document.getElementById("r4CashResults");
+  if(!box)return;
+
+  if(error){
+    box.innerHTML='<div class="r4-card">Erreur: '+esc(error.message)+'</div>';
+    return;
+  }
+
+  const rows=data||[];
+  const total=rows.reduce((s,p)=>s+Number(p.amount||0),0);
+  const byMethod={};
+  rows.forEach(p=>{
+    const method=p.payment_method||"Autre";
+    byMethod[method]=(byMethod[method]||0)+Number(p.amount||0);
+  });
+
+  box.innerHTML=`
+    <div class="r4-grid">
+      <div class="r4-stat"><small>Total encaissé</small><strong>${money(total)}</strong></div>
+      <div class="r4-stat"><small>Nombre de paiements</small><strong>${rows.length}</strong></div>
+    </div>
+    <div class="r4-card">
+      <b>Résumé par méthode</b>
+      ${Object.entries(byMethod).map(([k,v])=>
+        `<p>${esc(k)}: <b>${money(v)}</b></p>`
+      ).join("")||"<p>Aucun paiement.</p>"}
+    </div>
+    <div class="r4-card r4-scroll">
+      <b>Détail des encaissements</b>
+      <table class="r4-table"><thead><tr><th>Heure</th><th>Méthode</th><th>Montant</th></tr></thead>
+      <tbody>${rows.map(p=>`<tr>
+        <td>${esc(new Date(p.created_at).toLocaleTimeString("fr-FR"))}</td>
+        <td>${esc(p.payment_method||"—")}</td>
+        <td>${money(p.amount)}</td>
+      </tr>`).join("")}</tbody></table>
+    </div>
+    <p class="r4-muted">Iyi ni somme ya payments zanditswe muri database kuri iyo tariki; si balance y'amafaranga ari mu kabati ka caisse.</p>
+  `;
+};
+
+/* =====================================
+   4. RAPPORTS DES VENTES
+===================================== */
+
+window.RAMBA_V4.openReports = function(){
+  setPage(`
+    <div class="r4-title">📊 Rapports</div>
+    <div class="r4-card">
+      <label>Date début</label>
+      <input type="date" id="r4From" class="r4-input" value="${today()}">
+      <label>Date fin</label>
+      <input type="date" id="r4To" class="r4-input" value="${today()}">
+      <button class="r4-btn" onclick="RAMBA_V4.loadReports()">Générer rapport</button>
+    </div>
+    <div id="r4ReportResults"></div>
+  `);
+};
+
+
+window.RAMBA_V4.loadReports = async function(){
+
+  const bid = branchId();
+
+  const from = document.getElementById("r4From")?.value;
+  const to = document.getElementById("r4To")?.value;
+
+  const box = document.getElementById("r4ReportResults");
+
+  if(!bid){
+    alert("Veuillez sélectionner une pharmacie.");
+    return;
+  }
+
+  if(!from || !to || from > to){
+    alert("Veuillez vérifier les dates.");
+    return;
+  }
+
+  box.innerHTML = "Chargement du rapport...";
+
+  try {
+
+    const {data:sales,error:salesError} = await db
+      .from("sales")
+      .select("id,invoice_number,customer_name,total_amount,amount_paid,status,payment_status,created_at")
+      .eq("branch_id",bid)
+      .gte("created_at",from+"T00:00:00")
+      .lte("created_at",to+"T23:59:59")
+      .order("created_at",{ascending:false});
+
+    if(salesError) throw salesError;
+
+    const allSales = sales || [];
+
+    const completed = allSales.filter(
+      s => s.status === "COMPLETED"
+    );
+
+    const total = completed.reduce(
+      (sum,s) => sum + Number(s.total_amount || 0),0
+    );
+
+    const paid = completed.reduce(
+      (sum,s) => sum + Number(s.amount_paid || 0),0
+    );
+
+    const unpaid = Math.max(0,total-paid);
+
+    // Récupérer les articles vendus
+    let items = [];
+
+    if(completed.length){
+
+      const ids = completed.map(s => s.id);
+
+      const {data,error} = await db
+        .from("sale_items")
+        .select("sale_id,medicine_id,quantity,unit_price,line_total,medicines(name,code)")
+        .in("sale_id",ids);
+
+      if(error) throw error;
+
+      items = data || [];
+    }
+
+    // Regrouper les médicaments
+    const products = {};
+
+    items.forEach(item => {
+
+      const id = item.medicine_id;
+
+      if(!products[id]){
+        products[id] = {
+          name:item.medicines?.name || "Médicament inconnu",
+          code:item.medicines?.code || "",
+          quantity:0,
+          amount:0
+        };
+      }
+
+      products[id].quantity += Number(item.quantity || 0);
+      products[id].amount += Number(item.line_total || 0);
+
+    });
+
+    const productList = Object.values(products);
+
+    const totalQuantity = productList.reduce(
+      (sum,p) => sum + p.quantity,0
+    );
+
+    // Paiements réellement encaissés
+    const {data:payments,error:paymentError} = await db
+      .from("payments")
+      .select("amount,payment_method,created_at")
+      .eq("branch_id",bid)
+      .gte("created_at",from+"T00:00:00")
+      .lte("created_at",to+"T23:59:59");
+
+    if(paymentError) throw paymentError;
+
+    const received = (payments || []).reduce(
+      (sum,p) => sum + Number(p.amount || 0),0
+    );
+
+    const productRows = productList.map(p => `
+      <tr>
+        <td>${esc(p.code)}</td>
+        <td>${esc(p.name)}</td>
+        <td>${p.quantity}</td>
+        <td>${money(p.amount)}</td>
+      </tr>
+    `).join("");
+
+    const salesRows = completed.map(s => `
+      <tr>
+        <td>${esc(s.invoice_number)}</td>
+        <td>${esc(s.customer_name || "Client")}</td>
+        <td>${money(s.total_amount)}</td>
+        <td>${money(s.amount_paid)}</td>
+        <td>${esc(new Date(s.created_at).toLocaleString("fr-FR"))}</td>
+      </tr>
+    `).join("");
+
+    box.innerHTML = `
+
+      <div class="r4-grid">
+
+        <div class="r4-stat">
+          <small>Nombre de ventes</small>
+          <strong>${completed.length}</strong>
+        </div>
+
+        <div class="r4-stat">
+          <small>Chiffre d'affaires</small>
+          <strong>${money(total)}</strong>
+        </div>
+
+        <div class="r4-stat">
+          <small>Argent encaissé</small>
+          <strong>${money(received)}</strong>
+        </div>
+
+        <div class="r4-stat">
+          <small>Reste à payer</small>
+          <strong>${money(unpaid)}</strong>
+        </div>
+
+        <div class="r4-stat">
+          <small>Médicaments vendus</small>
+          <strong>${totalQuantity}</strong>
+        </div>
+
+      </div>
+
+      <div class="r4-card">
+        <b>Pharmacie :</b> ${esc(activeBranchName())}
+        <br>
+        <b>Période :</b> ${esc(from)} au ${esc(to)}
+      </div>
+
+      <div class="r4-card">
+        <h3>Médicaments vendus</h3>
+
+        <div class="r4-scroll">
+          <table class="r4-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Médicament</th>
+                <th>Quantité</th>
+                <th>Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${productRows || `
+                <tr><td colspan="4">Aucun médicament vendu.</td></tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="r4-card">
+        <h3>Historique des ventes</h3>
+
+        <div class="r4-scroll">
+          <table class="r4-table">
+            <thead>
+              <tr>
+                <th>Facture</th>
+                <th>Client</th>
+                <th>Total</th>
+                <th>Payé</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${salesRows || `
+                <tr><td colspan="5">Aucune vente.</td></tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="r4-actions">
+        <button class="r4-btn" onclick="RAMBA_V4.printReports()">
+          IMPRIMER LE RAPPORT
+        </button>
+      </div>
+    `;
+
+  } catch(error) {
+
+    console.error("Erreur rapports:",error);
+
+    box.innerHTML =
+      '<div class="r4-card">Erreur : ' +
+      esc(error.message) +
+      '</div>';
+
+  }
+
+};
+
+
+
+
+
+
+  
+
+/* =====================================
+   5. HISTORIQUE DES MOUVEMENTS DE STOCK
+===================================== */
+
+
+/* =====================================
+   HISTORIQUE — VERSION CORRIGÉE
+===================================== */
+
+window.RAMBA_V4.openHistory = async function(){
+
+  const bid = branchId();
+
+  if(!bid){
+    alert("Banza uhitemwo pharmacie.");
+    return;
+  }
+
+  setPage(`
+    <div class="r4-title">📜 Historique</div>
+
+    <div class="r4-card">
+
+      <label>Date début</label>
+      <input
+        type="date"
+        id="r4HistFrom"
+        class="r4-input"
+        value="${today()}"
+        max="${today()}"
+      >
+
+      <label>Date fin</label>
+      <input
+        type="date"
+        id="r4HistTo"
+        class="r4-input"
+        value="${today()}"
+        max="${today()}"
+      >
+
+      <button
+        class="r4-btn"
+        onclick="RAMBA_V4.loadHistory()">
+        🔍 Rechercher
+      </button>
+
+    </div>
+
+    <div id="r4HistoryResults"></div>
+  `);
+
+  await window.RAMBA_V4.loadHistory();
+};
+
+
+/* RECHERCHE HISTORIQUE */
+
+window.RAMBA_V4.loadHistory = async function(){
+
+  const bid = branchId();
+
+  const fromInput = document.getElementById("r4HistFrom");
+  const toInput = document.getElementById("r4HistTo");
+  const box = document.getElementById("r4HistoryResults");
+
+  if(!bid || !box) return;
+
+  const from = fromInput?.value || "";
+  const to = toInput?.value || "";
+
+  const currentDate = today();
+
+  // Effacer les anciens résultats
+  box.innerHTML = "";
+
+  // Vérifier les dates
+  if(!from || !to){
+    box.innerHTML = `
+      <div class="r4-card">
+        ⚠️ Veuillez sélectionner les deux dates.
+      </div>
+    `;
+    return;
+  }
+
+  // Bloquer date future
+  if(from > currentDate || to > currentDate){
+
+    box.innerHTML = `
+      <div class="r4-card"
+        style="border-left:5px solid #dc2626;background:#fef2f2;color:#991b1b">
+
+        <h3>⛔ Date non encore arrivée</h3>
+
+        <p>
+          La date sélectionnée n'est pas encore arrivée.
+        </p>
+
+        <p>
+          Veuillez choisir une date d'aujourd'hui
+          ou une date antérieure.
+        </p>
+
+      </div>
+    `;
+
+    return;
+  }
+
+  // Vérifier ordre des dates
+  if(from > to){
+
+    box.innerHTML = `
+      <div class="r4-card">
+        ⚠️ La date de début ne peut pas être
+        supérieure à la date de fin.
+      </div>
+    `;
+
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="r4-card">
+      ⏳ Recherche de l'historique en cours...
+    </div>
+  `;
+
+  try {
+
+    const {data,error} = await db
+      .from("stock_movements")
+      .select(`
+        id,
+        movement_type,
+        quantity,
+        reference_number,
+        notes,
+        created_at,
+        medicines(name,code)
+      `)
+      .eq("branch_id",bid)
+      .gte("created_at",dateStart(from))
+      .lt(
+        "created_at",
+        new Date(
+          new Date(dateEnd(to)).getTime() + 1
+        ).toISOString()
+      )
+      .order("created_at",{ascending:false})
+      .limit(200);
+
+    if(error) throw error;
+
+    // Aucun mouvement trouvé
+    if(!data || data.length === 0){
+
+      box.innerHTML = `
+        <div class="r4-card"
+          style="text-align:center;padding:25px">
+
+          <div style="font-size:35px">📭</div>
+
+          <h3>Aucune activité enregistrée</h3>
+
+          <p class="r4-muted">
+            Aucun mouvement de stock n'a été enregistré
+            entre le ${esc(from)} et le ${esc(to)}.
+          </p>
+
+        </div>
+      `;
+
+      return;
+    }
+
+    // Afficher les mouvements
+    box.innerHTML = `
+      <div class="r4-card">
+
+        <h3>📋 Résultats de l'historique</h3>
+
+        <p class="r4-muted">
+          ${data.length} opération(s) trouvée(s)
+        </p>
+
+      </div>
+
+      <div class="r4-card r4-scroll">
+
+        <table class="r4-table">
+
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Médicament</th>
+              <th>Opération</th>
+              <th>Quantité</th>
+              <th>Référence</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            ${data.map(m => `
+              <tr>
+
+                <td>
+                  ${esc(
+                    new Date(m.created_at)
+                    .toLocaleString("fr-FR")
+                  )}
+                </td>
+
+                <td>
+                  ${esc(m.medicines?.name || "—")}
+                  <br>
+                  <small>
+                    ${esc(m.medicines?.code || "")}
+                  </small>
+                </td>
+
+                <td>
+                  ${esc(m.movement_type || "—")}
+                </td>
+
+                <td>
+                  ${Number(m.quantity || 0)}
+                </td>
+
+                <td>
+                  ${esc(m.reference_number || m.notes || "—")}
+                </td>
+
+              </tr>
+            `).join("")}
+
+          </tbody>
+
+        </table>
+
+      </div>
+    `;
+
+  } catch(error){
+
+    box.innerHTML = `
+      <div class="r4-card"
+        style="color:#dc2626">
+
+        ❌ Erreur de chargement:
+        ${esc(error.message)}
+
+      </div>
+    `;
+
+  }
+
+};
+
+
+
+  
+
+/* =====================================
+   6. TABLEAU DE BORD
+===================================== */
+
+window.RAMBA_V4.openDashboard = async function(){
+  const bid=branchId();
+  if(!bid){alert("Banza uhitemwo pharmacie.");return;}
+
+  setPage(`
+    <div class="r4-title">🏥 Tableau de bord — Pharmacie Ramba</div>
+    <div class="r4-muted">${esc(activeBranchName())} · ${today()}</div>
+    <div id="r4DashboardResults">Chargement...</div>
+  `);
+
+  const box=document.getElementById("r4DashboardResults");
+
+  const [salesResult,stockResult,lowResult]=await Promise.all([
+    db.from("sales").select("id,total_amount,amount_paid,status")
+      .eq("branch_id",bid)
+      .gte("created_at",dateStart(today()))
+      .lte("created_at",dateEnd(today())),
+    db.from("medicine_batches").select("quantity_base_units")
+      .eq("branch_id",bid),
+    db.from("medicines").select("id,name,minimum_stock")
+      .eq("is_active",true)
+  ]);
+
+  if(salesResult.error||stockResult.error||lowResult.error){
+    box.innerHTML='<div class="r4-card">Erreur de chargement: '+
+      esc(salesResult.error?.message||stockResult.error?.message||lowResult.error?.message)+
+      '</div>';
+    return;
+  }
+
+  const sales=(salesResult.data||[]).filter(s=>s.status==="COMPLETED");
+  const revenue=sales.reduce((n,s)=>n+Number(s.total_amount||0),0);
+  const received=sales.reduce((n,s)=>n+Number(s.amount_paid||0),0);
+  const stockUnits=(stockResult.data||[]).reduce((n,b)=>n+Number(b.quantity_base_units||0),0);
+
+  box.innerHTML=`
+    <div class="r4-grid">
+      <div class="r4-stat"><small>Ventes aujourd'hui</small><strong>${sales.length}</strong></div>
+      <div class="r4-stat"><small>Chiffre d'affaires</small><strong>${money(revenue)}</strong></div>
+      <div class="r4-stat"><small>Argent encaissé</small><strong>${money(received)}</strong></div>
+      <div class="r4-stat"><small>Stock total (unités)</small><strong>${stockUnits.toLocaleString("fr-FR")}</strong></div>
+    </div>
+    <div class="r4-card">
+      <b>Gestion rapide</b>
+      <div class="r4-actions">
+        <button class="r4-btn" onclick="RAMBA_V4.openInvoices()">Factures</button>
+        <button class="r4-btn" onclick="RAMBA_V4.openCash()">Caisse</button>
+        <button class="r4-btn" onclick="RAMBA_V4.openReports()">Rapports</button>
+        <button class="r4-btn" onclick="RAMBA_V4.openHistory()">Historique</button>
+      </div>
+    </div>
+    <p class="r4-muted">Iyi dashboard yerekana pharmacie yahisemwo muri aka kanya. DG ashobora guhindura branche akoresheje uburyo bwa branche buri muri application yawe.</p>
+  `;
+};
+
+/* =====================================
+   7. WHATSAPP — PARTAGE FACTURE
+===================================== */
+
+window.RAMBA_V4.whatsappInvoice = async function(saleId){
+  const {data:sale,error}=await db.from("sales")
+    .select("invoice_number,customer_name,customer_phone,total_amount,amount_paid")
+    .eq("id",saleId).single();
+
+  if(error||!sale){alert("Facture ntibonetse.");return;}
+
+  const phone=String(sale.customer_phone||"").replace(/\D/g,"");
+  if(!phone){
+    alert("Nta numero ya telephone y'umukiriya iri kuri facture.");
+    return;
+  }
+
+  const text=
+`PHARMACIE RAMBA
+Facture: ${sale.invoice_number}
+Client: ${sale.customer_name||"Client"}
+Total: ${money(sale.total_amount)}
+Payé: ${money(sale.amount_paid)}
+Reste: ${money(Math.max(0,Number(sale.total_amount||0)-Number(sale.amount_paid||0)))}
+
+Merci de votre confiance.`;
+
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank");
+};
+
+/* =====================================
+   8. INTEGRATION AVEC LE MENU EXISTANT
+===================================== */
+
+const oldShowPage=window.showPage;
+
+if(typeof oldShowPage==="function" && !window.RAMBA_V4.showPageInstalled){
+  window.showPage=function(page,button){
+    oldShowPage.apply(this,arguments);
+
+    if(page==="invoices") window.RAMBA_V4.openInvoices();
+    if(page==="cash") window.RAMBA_V4.openCash();
+    if(page==="reports") window.RAMBA_V4.openReports();
+    if(page==="history") window.RAMBA_V4.openHistory();
+    if(page==="dashboard") window.RAMBA_V4.openDashboard();
+  };
+  window.RAMBA_V4.showPageInstalled=true;
+}
+
+document.addEventListener("rambaBranchChanged",function(){
+  const el=pageContainer();
+  if(!el || el.classList.contains("hidden"))return;
+
+  const title=el.innerText||"";
+  if(title.includes("Factures")) window.RAMBA_V4.openInvoices();
+  else if(title.includes("Caisse")) window.RAMBA_V4.openCash();
+  else if(title.includes("Rapports")) window.RAMBA_V4.openReports();
+  else if(title.includes("Historique")) window.RAMBA_V4.openHistory();
+  else if(title.includes("Tableau de bord")) window.RAMBA_V4.openDashboard();
+});
+
+console.log("Gestion Pharmacie Ramba — Version 4/4 chargée.");
+})();
+</script>
+<!-- FIN VERSION 4/4 -->
+
+<script>
+(function(){
+
+  const oldShowPage = window.showPage;
+
+  window.showPage = function(page, button){
+
+    if(typeof oldShowPage === "function"){
+      oldShowPage.call(this, page, button);
+    }
+
+    if(page === "stock"){
+      setTimeout(function(){
+
+        if(window.RAMBA_INVENTORY &&
+           typeof window.RAMBA_INVENTORY.renderStock === "function"){
+
+          window.RAMBA_INVENTORY.renderStock();
+
+        } else if(typeof window.loadStock === "function"){
+
+          window.loadStock();
+
+        } else {
+          console.error("Fonction Stock ntiboneka.");
+        }
+
+      }, 100);
+    }
+  };
+
+})();
+
+
+
+window.RAMBA_V4 = window.RAMBA_V4 || {};
+
+window.RAMBA_V4.printReports = function () {
+
+  const box = document.getElementById("r4ReportResults");
+
+  if (!box || !box.innerText.trim()) {
+    alert("Aucun rapport à imprimer.");
+    return;
+  }
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Autorisez les fenêtres pop-up pour imprimer le rapport.");
+    return;
+  }
+
+  const content = box.innerHTML;
+
+  printWindow.document.open();
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+      <title>Rapport - Pharmacie Ramba</title>
+
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 25px;
+          color: #222;
+        }
+
+        h1 {
+          color: #075e54;
+          text-align: center;
+        }
+
+        .header {
+          text-align: center;
+          border-bottom: 2px solid #075e54;
+          padding-bottom: 15px;
+          margin-bottom: 20px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 15px;
+        }
+
+        th, td {
+          border: 1px solid #ccc;
+          padding: 8px;
+          text-align: left;
+          font-size: 12px;
+        }
+
+        th {
+          background: #075e54;
+          color: white;
+        }
+
+        tr {
+          page-break-inside: avoid;
+        }
+
+        @page {
+          size: A4;
+          margin: 12mm;
+        }
+
+        @media print {
+          button {
+            display: none !important;
+          }
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <div class="header">
+        <h1>GESTION PHARMACIE RAMBA</h1>
+        <p>Rapport officiel de gestion</p>
+        <p>Date d'impression : ${new Date().toLocaleString("fr-FR")}</p>
+      </div>
+
+      <div>${content}</div>
+
+      <script>
+        window.onload = function() {
+          setTimeout(function() {
+            window.print();
+          }, 500);
+        };
+      <\/script>
+
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+};
+
+
+
+
+
+
+  
+</script>
+
+  <!-- ENREGISTREMENT SERVICE WORKER PWA -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js")
+      .then(function (registration) {
+        console.log("Pharmacie Ramba PWA activée :", registration.scope);
+      })
+      .catch(function (error) {
+        console.error("Erreur PWA :", error);
+      });
+  });
+}
+</script>
+
+
+
+  
+
+
+</body>
+</html>
